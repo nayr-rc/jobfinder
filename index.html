@@ -4,140 +4,437 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Job Finder</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <title>Job Finder | Premium Search</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
+        :root {
+            --bg-deep: #020617;
+            --card-glass: rgba(15, 23, 42, 0.7);
+            --accent: #22d3ee;
+            --accent-glow: rgba(34, 211, 238, 0.3);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --border-glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #1e293b;
-            color: white;
-            font-family: monospace;
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(34, 211, 238, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(129, 140, 248, 0.05) 0%, transparent 40%);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
         }
 
         .container {
-            max-width: 400px;
-            margin-top: 50px;
-            background-color: #2b7986;
-            padding: 30px;
-            border-radius: 10px;
+            width: 100%;
+            max-width: 480px;
+            position: relative;
+            z-index: 10;
         }
 
-        .form-label {
-            color: #ffffff;
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--card-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
 
-        .btn-custom {
-            background-color: #0f387a;
-            color: white;
-            border: none;
+        .glass-card:hover {
+            box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
         }
 
-        .btn-custom:hover {
-            background-color: #0a1327;
+        /* Header Animation */
+        h1 {
+            font-size: 2.2rem;
             font-weight: 700;
+            text-align: center;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #22d3ee, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
         }
 
+        .subtitle {
+            font-size: 0.9rem;
+            color: var(--text-dim);
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        /* Mode Toggle */
+        .mode-toggle {
+            display: flex;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 32px;
+            border: 1px solid var(--border-glass);
+        }
+
+        .mode-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-dim);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .mode-btn.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--accent);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 20px;
+            display: none; /* Controlled by JS */
+        }
+
+        .form-group.active {
+            display: block;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            margin-left: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+            background: rgba(0, 0, 0, 0.3);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        input::placeholder {
+            color: #475569;
+        }
+
+        /* Submit Button */
+        .btn-search {
+            width: 100%;
+            padding: 16px;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #22d3ee 0%, #818cf8 100%);
+            border: none;
+            border-radius: 14px;
+            color: white;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 20px -5px rgba(34, 211, 238, 0.3);
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px rgba(34, 211, 238, 0.5);
+            filter: brightness(1.1);
+        }
+
+        .btn-search:active {
+            transform: translateY(0);
+        }
+
+        /* Footer & Note */
         .note {
+            margin-top: 24px;
+            padding: 16px;
+            background: rgba(245, 158, 11, 0.05);
+            border-left: 3px solid #f59e0b;
+            border-radius: 8px;
             font-size: 0.75rem;
-            color: #cbd5e1;
-            margin-top: 10px;
+            color: #d97706;
+            line-height: 1.5;
         }
 
         .footer {
-            font-size: 0.75rem;
-            color: #94a3b8;
+            margin-top: 32px;
             text-align: center;
-            margin-top: 20px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s ease;
+        }
+
+        .footer a:hover {
+            color: #818cf8;
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .glass-card {
+                padding: 30px 20px;
+            }
+            h1 { font-size: 1.8rem; }
         }
     </style>
 </head>
 
 <body>
     <div class="container">
-        <h2 class="text-center mb-4">Job Finder</h2>
-        <form id="jobForm">
-            <div class="mb-3">
-                <label for="cargo" class="form-label">Cargo:</label>
-                <input type="text" id="cargo" class="form-control" placeholder="Digite o cargo">
+        <div class="glass-card">
+            <h1>Job Finder</h1>
+            <p class="subtitle">Encontre sua próxima oportunidade</p>
+
+            <div class="mode-toggle">
+                <button class="mode-btn active" onclick="setMode('jobs')">
+                    <i class="fas fa-briefcase"></i> Vagas
+                </button>
+                <button class="mode-btn" onclick="setMode('posts')">
+                    <i class="fas fa-hashtag"></i> Publicações
+                </button>
             </div>
 
-            <div class="mb-3">
-                <label for="senioridade" class="form-label">Senioridade:</label>
-                <select id="senioridade" class="form-select">
-                    <option value="">Todas</option>
-                    <option value="Estágio">Estágio</option>
-                    <option value="Junior">Júnior</option>
-                    <option value="Pleno">Pleno</option>
-                    <option value="Senior">Sênior</option>
-                </select>
-            </div>
+            <form id="searchForm">
+                <!-- Shared or Specific fields will be handled here -->
+                <div id="jobs-fields" class="form-section active">
+                    <div class="form-group active">
+                        <label for="cargo">Cargo ou Tecnologia</label>
+                        <input type="text" id="cargo" placeholder="Ex: Desenvolvedor Senior">
+                    </div>
 
-            <div class="mb-3">
-                <label for="modalidade" class="form-label">Modalidade:</label>
-                <select id="modalidade" class="form-select">
-                    <option value="">Todas</option>
-                    <option value="Presencial">Presencial</option>
-                    <option value="Remoto">Remoto</option>
-                    <option value="Híbrido">Híbrido</option>
-                </select>
-            </div>
+                    <div class="form-group active">
+                        <label for="senioridade">Nível de Experiência</label>
+                        <select id="senioridade">
+                            <option value="">Todos os Níveis</option>
+                            <option value="estagio">Estágio</option>
+                            <option value="junior">Júnior</option>
+                            <option value="pleno">Pleno</option>
+                            <option value="senior">Sênior</option>
+                            <option value="techlead">Tech Lead / Staff</option>
+                        </select>
+                    </div>
 
-            <div class="mb-3">
-                <label for="data" class="form-label">Data do anúncio:</label>
-                <select id="data" class="form-select">
-                    <option value="">Qualquer data</option>
-                    <option value="r3600">Última Hora</option>
-                    <option value="r86400">Últimas 24 horas</option>
-                    <option value="r604800">Última semana</option>
-                </select>
-            </div>
+                    <div class="form-group active">
+                        <label for="regiao">Região</label>
+                        <select id="regiao" onchange="toggleCustomCity(this)">
+                            <option value="todo-mundo">🌍 Todo o Mundo</option>
+                            <optgroup label="🇧🇷 Brasil — Cidades">
+                                <option value="brasil" data-geo="106057199">Brasil (todo o país)</option>
+                                <option value="sao-paulo" data-geo="12611890">São Paulo, SP</option>
+                                <option value="rio-de-janeiro" data-geo="6322498">Rio de Janeiro, RJ</option>
+                                <option value="belo-horizonte" data-geo="6316124">Belo Horizonte, MG</option>
+                                <option value="brasilia" data-geo="100439842">Brasília, DF</option>
+                                <option value="curitiba" data-geo="6316386">Curitiba, PR</option>
+                                <option value="porto-alegre" data-geo="6316498">Porto Alegre, RS</option>
+                                <option value="florianopolis" data-geo="6316418">Florianópolis, SC</option>
+                                <option value="fortaleza" data-geo="6316446">Fortaleza, CE</option>
+                                <option value="recife" data-geo="6316823">Recife, PE</option>
+                                <option value="salvador" data-geo="6317091">Salvador, BA</option>
+                                <option value="campinas" data-geo="6316224">Campinas, SP</option>
+                                <option value="goiania" data-geo="6316541">Goiânia, GO</option>
+                                <option value="manaus" data-geo="6317041">Manaus, AM</option>
+                            </optgroup>
+                            <optgroup label="🌎 América do Norte">
+                                <option value="eua" data-geo="103644278">Estados Unidos</option>
+                                <option value="canada" data-geo="101174742">Canadá</option>
+                            </optgroup>
+                            <optgroup label="🌎 América Latina">
+                                <option value="argentina" data-geo="100446943">Argentina</option>
+                                <option value="mexico" data-geo="103323778">México</option>
+                                <option value="colombia" data-geo="100876405">Colômbia</option>
+                                <option value="chile" data-geo="104621616">Chile</option>
+                                <option value="uruguai" data-geo="100867896">Uruguai</option>
+                            </optgroup>
+                            <optgroup label="🌍 Europa">
+                                <option value="portugal" data-geo="100364837">Portugal</option>
+                                <option value="reino-unido" data-geo="101165590">Reino Unido</option>
+                                <option value="alemanha" data-geo="101282230">Alemanha</option>
+                                <option value="franca" data-geo="105015875">França</option>
+                                <option value="paises-baixos" data-geo="102890719">Países Baixos</option>
+                                <option value="espanha" data-geo="105646813">Espanha</option>
+                                <option value="irlanda" data-geo="104738515">Irlanda</option>
+                                <option value="suica" data-geo="106693272">Suíça</option>
+                                <option value="italia" data-geo="103350119">Itália</option>
+                                <option value="suecia" data-geo="105117694">Suécia</option>
+                            </optgroup>
+                            <optgroup label="🌏 Ásia / Oceania">
+                                <option value="india" data-geo="102713980">Índia</option>
+                                <option value="singapura" data-geo="102454443">Singapura</option>
+                                <option value="australia" data-geo="101452733">Austrália</option>
+                                <option value="japao" data-geo="101355337">Japão</option>
+                                <option value="emirados" data-geo="104305776">Emirados Árabes</option>
+                            </optgroup>
+                            <option value="custom">✏️ Outro local...</option>
+                        </select>
+                        <input
+                            type="text"
+                            id="custom-city"
+                            placeholder="Ex: Barcelona, Espanha"
+                            style="display:none; margin-top: 10px;"
+                        >
+                    </div>
 
-            <button type="submit" class="btn btn-custom w-100">Buscar Vaga</button>
+                    <div class="form-group active">
+                        <label for="modalidade">Modalidade</label>
+                        <select id="modalidade">
+                            <option value="">Todas</option>
+                            <option value="Remoto">Remoto</option>
+                            <option value="Híbrido">Híbrido</option>
+                            <option value="Presencial">Presencial</option>
+                        </select>
+                    </div>
 
-            <div class="note">
-                ⚠️ O LinkedIn pode ignorar parcialmente filtros com <code>NOT</code> no campo de busca. Revise os
-                resultados
-                manualmente para garantir precisão.
-            </div>
+                    <div class="form-group active">
+                        <label for="data">Data de Publicação</label>
+                        <select id="data">
+                            <option value="">Qualquer período</option>
+                            <option value="r3600">Última Hora</option>
+                            <option value="r86400">Últimas 24 horas</option>
+                            <option value="r604800">Última semana</option>
+                        </select>
+                    </div>
+                </div>
 
-            <div class="footer">
-                <i class="fab fa-github" style="font-size: 1.2em; color: #08203d;"></i> <a
-                    href="https://github.com/rgiovann/jobfinder" target="_blank"
-                    style="color: #08203d;"><b>rgiovann/jobfinder</b></a>
-            </div>
-        </form>
+                <div id="posts-fields" class="form-section" style="display: none;">
+                    <div class="form-group active">
+                        <label for="hashtags">Hashtags ou Termos</label>
+                        <input type="text" id="hashtags" placeholder="Ex: vaga frontend react">
+                        <small style="color: var(--text-dim); font-size: 0.7rem; margin-top: 4px; display: block;">Digite os termos separados por espaço.</small>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-search">
+                    <span>Pesquisar no LinkedIn</span>
+                    <i class="fas fa-arrow-right"></i>
+                </button>
+
+                <div class="note" id="note-section">
+                    <i class="fas fa-circle-info"></i>
+                    Os filtros de nível de experiência e região usam parâmetros nativos do LinkedIn para maior precisão.
+                </div>
+            </form>
+        </div>
+
+        <div class="footer">
+            Desenvolvido com <i class="fas fa-heart" style="color: #ef4444;"></i> para profissionais modernos<br>
+            <a href="https://github.com/nayr-rc/jobfinder" target="_blank">
+                <i class="fab fa-github"></i> nayr-rc/jobfinder
+            </a>
+        </div>
     </div>
 
     <script>
-        document.getElementById('jobForm').addEventListener('submit', function (e) {
+        let currentMode = 'jobs';
+
+        // Show/hide the free-text city input
+        function toggleCustomCity(select) {
+            const customInput = document.getElementById('custom-city');
+            customInput.style.display = select.value === 'custom' ? 'block' : 'none';
+            if (select.value === 'custom') customInput.focus();
+        }
+
+        function setMode(mode) {
+            currentMode = mode;
+            
+            // Update buttons
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.innerText.toLowerCase().includes(mode === 'jobs' ? 'vagas' : 'publicações'));
+            });
+
+            // Update sections
+            const jobsFields = document.getElementById('jobs-fields');
+            const postsFields = document.getElementById('posts-fields');
+            const noteSection = document.getElementById('note-section');
+
+            if (mode === 'jobs') {
+                jobsFields.style.display = 'block';
+                postsFields.style.display = 'none';
+                noteSection.style.display = 'block';
+            } else {
+                jobsFields.style.display = 'none';
+                postsFields.style.display = 'block';
+                noteSection.style.display = 'none';
+            }
+        }
+
+        document.getElementById('searchForm').addEventListener('submit', function (e) {
             e.preventDefault();
 
-            const seniorityMap = {
-                'Estágio': 'Estágio',
-                'Júnior': 'Junior',
-                'Pleno': 'Pleno',
-                'Sênior': 'Senior'
+            if (currentMode === 'jobs') {
+                handleJobsSearch();
+            } else {
+                handlePostsSearch();
+            }
+        });
+
+        function handleJobsSearch() {
+            // LinkedIn f_E (Experience Level) native filter values
+            const experienceLevelMap = {
+                'estagio': '1',
+                'junior':  '2',
+                'pleno':   '4',
+                'senior':  '5',
+                'techlead': '5,6'
             };
 
-            const cargo = document.getElementById('cargo').value.trim();
-            const senioridade = seniorityMap[document.getElementById('senioridade').value];
-            const modalidade = document.getElementById('modalidade').value;
-            const data = document.getElementById('data').value;
-
-            let keywords = cargo;
-
-            const allSeniorities = ['Estágio', 'Junior', 'Pleno', 'Senior'];
-            if (senioridade) {
-                allSeniorities.forEach(s => {
-                    if (s !== senioridade) {
-                        keywords += ` NOT ${s}`;
-                    }
-                });
-            }
-
-            const params = new URLSearchParams();
-            params.set('keywords', keywords);
-            if (data) params.set('f_TPR', data);
+            // LinkedIn f_JT (Job Type) — I = Internship
+            const jobTypeMap = { 'estagio': 'I' };
 
             const wtMap = {
                 'Remoto': '2',
@@ -145,13 +442,62 @@
                 'Híbrido': '3'
             };
 
+            const cargo       = document.getElementById('cargo').value.trim();
+            const senioridade = document.getElementById('senioridade').value;
+            const modalidade  = document.getElementById('modalidade').value;
+            const data        = document.getElementById('data').value;
+            const regiaoSel   = document.getElementById('regiao');
+            const regiaoVal   = regiaoSel.value;
+            const customCity  = document.getElementById('custom-city').value.trim();
+
+            const params = new URLSearchParams();
+            if (cargo) params.set('keywords', cargo);
+
+            // Experience level
+            if (senioridade && experienceLevelMap[senioridade]) {
+                params.set('f_E', experienceLevelMap[senioridade]);
+            }
+            if (senioridade && jobTypeMap[senioridade]) {
+                params.set('f_JT', jobTypeMap[senioridade]);
+            }
+
+            // Location: use geoId for preset cities, text for custom, skip for all-Brazil
+            if (regiaoVal === 'custom') {
+                if (customCity) params.set('location', customCity);
+            } else if (regiaoVal !== 'todo-mundo') {
+                const selectedOption = regiaoSel.options[regiaoSel.selectedIndex];
+                const geoId = selectedOption.dataset.geo;
+                const locationText = selectedOption.text;
+                if (geoId) params.set('geoId', geoId);
+                params.set('location', locationText);
+            }
+
+            if (data) params.set('f_TPR', data);
             if (modalidade && wtMap[modalidade]) {
                 params.set('f_WT', wtMap[modalidade]);
             }
 
             const linkedinURL = `https://www.linkedin.com/jobs/search/?${params.toString()}&sortBy=DD`;
             window.open(linkedinURL, '_blank');
-        });
+        }
+
+        function handlePostsSearch() {
+            const raw = document.getElementById('hashtags').value.trim();
+            if (!raw) return;
+
+            const tags = raw
+                .split(/\s+/)
+                .filter(Boolean)
+                .map(tag => tag.startsWith('#') ? tag : '#' + tag);
+
+            const keywords = tags.join(' ');
+
+            const params = new URLSearchParams();
+            params.set('keywords', keywords);
+
+            const url = `https://www.linkedin.com/search/results/content/?${params.toString()}&sortBy=%22date_posted%22`;
+            window.open(url, '_blank');
+        }
     </script>
 </body>
 
